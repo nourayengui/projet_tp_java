@@ -19,9 +19,10 @@ CREATE TABLE IF NOT EXISTS equipement (
 
 -- compétences d'un technicien (un technicien peut en avoir plusieurs)
 CREATE TABLE IF NOT EXISTS competence (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
     technicien_id BIGINT NOT NULL,
     categorie     ENUM('RESEAU','MATERIEL','LOGICIEL') NOT NULL,
-    PRIMARY KEY (technicien_id, categorie),
+    UNIQUE (technicien_id, categorie),
     FOREIGN KEY (technicien_id) REFERENCES utilisateur(id) ON DELETE CASCADE
 );
 
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS intervention (
     demande_id        BIGINT NOT NULL UNIQUE,
     technicien_id     BIGINT NOT NULL,
     date_intervention DATE NOT NULL,
+    statut            ENUM('ASSIGNEE','EN_COURS','TERMINEE','ANNULEE') NOT NULL DEFAULT 'ASSIGNEE',
     date_fin          DATE NULL,
     FOREIGN KEY (demande_id)    REFERENCES demande(id) ON DELETE CASCADE,
     FOREIGN KEY (technicien_id) REFERENCES utilisateur(id)

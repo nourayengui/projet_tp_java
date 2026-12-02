@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affectation manuelle</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="intervention.css">
+</head>
+<body>
+<header>
+    <h1>Affectation manuelle</h1>
+    <nav>
+        <a href="planification.html">Planification</a>
+        <a href="affectation.html" class="active">Affectation manuelle</a>
+        <a href="liste.html">Interventions</a>
+        <a href="index.html">Accueil</a>
+    </nav>
+</header>
+
+<main>
+    <div id="message"></div>
+
+    <section class="form-section">
+        <h2>Affecter une demande ouverte</h2>
+        <div class="toolbar">
+            <div>
+                <label for="demande">Demande</label>
+                <select id="demande"></select>
+            </div>
+            <div>
+                <label for="technicien">Technicien</label>
+                <select id="technicien"></select>
+            </div>
+            <div>
+                <label for="jour">Jour</label>
+                <input type="date" id="jour">
+            </div>
+            <div>
+                <button id="btnAffecter" class="btn-primary">Affecter</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="intervention.js"></script>
+<script>initAffectation();</script>
+</body>
+</html>

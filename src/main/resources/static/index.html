@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance — Accueil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <form class="deconnexion" method="post" action="/logout"><button type="submit">Se déconnecter</button></form>
+    <h1>Gestion de la maintenance</h1>
+    <div id="bienvenue"></div>
+</header>
+<main>
+    <div id="message"></div>
+    <div id="tuiles" class="tuiles"></div>
+</main>
+<script>
+// Écrans proposés selon le rôle (l'accès est aussi contrôlé côté serveur par SecurityConfig)
+const ECRANS = [
+    { url: "demandes.html",      titre: "Demandes d'intervention", texte: "Signaler et suivre les pannes",          roles: ["DEMANDEUR", "RESPONSABLE"] },
+    { url: "liste.html",         titre: "Interventions",           texte: "Démarrer, suivre, annuler",              roles: ["TECHNICIEN", "RESPONSABLE"] },
+    { url: "equipements.html",   titre: "Équipements",             texte: "Ajouter, modifier, supprimer",           roles: ["RESPONSABLE"] },
+    { url: "planification.html", titre: "Planification",           texte: "Planification optimisée d'une journée",  roles: ["RESPONSABLE"] },
+    { url: "affectation.html",   titre: "Affectation manuelle",    texte: "Affecter une demande à un technicien",   roles: ["RESPONSABLE"] }
+];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+fetch("/api/me").then(r => {
+    if (r.status === 401) { window.location.href = "/login"; return null; }
+    return r.json();
+}).then(u => {
+    if (!u) return;
+    document.getElementById("bienvenue").textContent = "Connecté : " + u.prenom + " " + u.nom + " (" + u.role.toLowerCase() + ")";
+    document.getElementById("tuiles").innerHTML = ECRANS.filter(e => e.roles.includes(u.role)).map(e =>
+        '<a class="tuile" href="' + e.url + '"><strong>' + esc(e.titre) + "</strong><span>" + esc(e.texte) + "</span></a>").join("");
+}).catch(() => {
+    const m = document.getElementById("message");
+    m.className = "message-error";
+    m.textContent = "Impossible de contacter le serveur.";
+});
+</script>
+</body>
+</html>

@@ -13,18 +13,18 @@ public class Intervention {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_intervention")
+    @Column(name = "id")
     private Long idIntervention;
 
     @OneToOne(optional = false)
-    @JoinColumn(name = "id_demande", unique = true)
+    @JoinColumn(name = "demande_id", unique = true)
     private Demande demande;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "id_technicien")
+    @JoinColumn(name = "technicien_id")
     private Utilisateur technicien;
 
-    @Column(name = "date_planifiee", nullable = false)
+    @Column(name = "date_intervention", nullable = false)
     private LocalDate datePlanifiee;
 
     @Enumerated(EnumType.STRING)
@@ -38,7 +38,7 @@ public class Intervention {
      * indisponibilite, capacite 8 h) are checked by PlanificationService BEFORE this call.
      */
     public Intervention(Demande demande, Utilisateur technicien, LocalDate datePlanifiee) {
-        if (demande.getStatut() != Demande.StatutDemande.OUVERTE) {
+        if (demande.getStatut() != Statut.OUVERTE) {
             throw new BusinessRuleException(
                 "Changement de statut non autorisé : seule une demande ouverte peut être affectée"
                 + " (statut actuel : " + demande.getStatut() + ").");
@@ -51,7 +51,7 @@ public class Intervention {
         this.technicien = technicien;
         this.datePlanifiee = datePlanifiee;
         this.statut = StatutIntervention.ASSIGNEE;
-        demande.setStatut(Demande.StatutDemande.ASSIGNEE);   // keep both statuses in sync
+        demande.marquerAssignee();   // keep both statuses in sync
     }
 
     /* ---------- Status transitions ---------- */
@@ -65,7 +65,7 @@ public class Intervention {
                 + " pour démarrer (statut actuel : " + statut + ").");
         }
         statut = StatutIntervention.EN_COURS;
-        demande.setStatut(Demande.StatutDemande.EN_COURS);
+        demande.marquerEnCours();
     }
 
     /** EN_COURS -> TERMINEE, a complete compte rendu is mandatory. */
@@ -82,7 +82,7 @@ public class Intervention {
                 + " pour terminer une intervention.");
         }
         statut = StatutIntervention.TERMINEE;
-        demande.setStatut(Demande.StatutDemande.TERMINEE);
+        demande.marquerTerminee(true);
     }
 
     /** Manager: any time before TERMINEE. Requester: only ASSIGNEE (see annulerParDemandeur). */
@@ -92,7 +92,7 @@ public class Intervention {
                 "Une intervention " + statut + " ne peut pas être annulée.");
         }
         statut = StatutIntervention.ANNULEE;
-        demande.setStatut(Demande.StatutDemande.ANNULEE);
+        demande.annuler(true);
     }
 
     public void annulerParDemandeur(Utilisateur acteur) {
@@ -104,7 +104,7 @@ public class Intervention {
                 "Une demande au statut " + statut + " ne peut être annulée que par le responsable.");
         }
         statut = StatutIntervention.ANNULEE;
-        demande.setStatut(Demande.StatutDemande.ANNULEE);
+        demande.annuler(false);
     }
 
     /* ---------- Planning helpers ---------- */
