@@ -1,18 +1,19 @@
 /* ===== Configuration =====
  * USE_MOCK = true  : fonctionne sans back-end (données dans le navigateur) pour tester.
- * USE_MOCK = false : appelle l'API REST Java :
- *   GET    /api/me                       -> {id, nom, role}  (role: DEMANDEUR | RESPONSABLE)
- *   GET    /api/equipements              -> [{id, designation, lieu}]
+ * USE_MOCK = false : appelle l'API REST Spring Boot (DemandeController) :
+ *   GET    /api/me                       -> {idUtilisateur, prenom, nom, role}
+ *   GET    /api/equipements              -> [{idEquipement, designation, lieu}]
  *   GET    /api/demandes                 -> [Demande]  (filtré par rôle côté serveur)
  *   POST   /api/demandes                 -> crée
  *   PUT    /api/demandes/{id}            -> modifie (si OUVERTE)
  *   DELETE /api/demandes/{id}            -> supprime (responsable)
  *   POST   /api/demandes/{id}/annuler    -> annule
  *   PUT    /api/demandes/{id}/priorite   -> {priorite} (responsable)
- * Demande JSON : {id, description, equipementId, demandeurId, categorie, priorite,
- *                 dureeEstimee, statut, dateSignalement:"YYYY-MM-DD"}
+ * Demande JSON reçue : {idDemande, description, equipement:{idEquipement,...},
+ *   demandeur:{idUtilisateur,...}, categorie, priorite, dureeEstimee, statut, dateSignalement:"YYYY-MM-DD"}
+ * Elle est convertie par versEcran() au format utilisé par l'écran : {id, equipementId, demandeurId, ...}.
  * En cas d'erreur, le serveur renvoie {message:"..."} avec un code 4xx. */
-const CONFIG = { USE_MOCK: true, API: "/api" };
+const CONFIG = { USE_MOCK: false, API: "/api" };
 
 const PRIORITES = { CRITIQUE: { label: "Critique", poids: 8 }, HAUTE: { label: "Haute", poids: 4 },
                     NORMALE: { label: "Normale", poids: 2 }, BASSE: { label: "Basse", poids: 1 } };
@@ -31,6 +32,7 @@ async function http(method, url, body) {
     headers: body ? { "Content-Type": "application/json" } : {},
     body: body ? JSON.stringify(body) : undefined
   });
+  if (res.status === 401) { window.location.href = "/login"; throw new Error("Session expirée, reconnectez-vous."); }
   if (!res.ok) {
     let msg = res.statusText;
     try { msg = (await res.json()).message || msg; } catch (e) { /* ignore */ }
@@ -38,10 +40,14 @@ async function http(method, url, body) {
   }
   return res.status === 204 ? null : res.json();
 }
+// Conversion des objets Java vers le format de l'écran
+const versEcran = d => d && ({ ...d, id: d.idDemande,
+  equipementId: d.equipement ? d.equipement.idEquipement : null,
+  demandeurId: d.demandeur ? d.demandeur.idUtilisateur : null });
 const realApi = {
-  me: () => http("GET", "/me"),
-  equipements: () => http("GET", "/equipements"),
-  list: () => http("GET", "/demandes"),
+  me: async () => { const u = await http("GET", "/me"); return { ...u, id: u.idUtilisateur, nom: u.prenom }; },
+  equipements: async () => (await http("GET", "/equipements")).map(e => ({ ...e, id: e.idEquipement })),
+  list: async () => (await http("GET", "/demandes")).map(versEcran),
   create: d => http("POST", "/demandes", d),
   update: (id, d) => http("PUT", "/demandes/" + id, d),
   remove: id => http("DELETE", "/demandes/" + id),

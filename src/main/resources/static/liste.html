@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interventions</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="intervention.css">
+</head>
+<body>
+<header>
+    <h1>Interventions</h1>
+    <nav>
+        <a href="planification.html">Planification</a>
+        <a href="affectation.html">Affectation manuelle</a>
+        <a href="liste.html" class="active">Interventions</a>
+        <a href="index.html">Accueil</a>
+    </nav>
+</header>
+
+<main>
+    <div id="message"></div>
+
+    <section class="form-section">
+        <div class="toolbar">
+            <div>
+                <label for="filtreStatut">Statut</label>
+                <select id="filtreStatut">
+                    <option value="">Tous</option>
+                    <option value="ASSIGNEE">Assignée</option>
+                    <option value="EN_COURS">En cours</option>
+                    <option value="TERMINEE">Terminée</option>
+                    <option value="ANNULEE">Annulée</option>
+                </select>
+            </div>
+            <div>
+                <label for="filtreJour">Jour</label>
+                <input type="date" id="filtreJour">
+            </div>
+            <div>
+                <button id="btnReset" class="btn-light">Réinitialiser</button>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr><th>#</th><th>Demande</th><th>Technicien</th><th>Jour</th><th>Durée</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="listeBody"></tbody>
+        </table>
+    </section>
+</main>
+
+<script src="intervention.js"></script>
+<script>initListe();</script>
+</body>
+</html>

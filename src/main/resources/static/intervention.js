@@ -9,6 +9,7 @@ async function api(url, options = {}) {
         headers: { "Content-Type": "application/json" },
         ...options
     });
+    if (response.status === 401) { window.location.href = "/login"; }
     let data = null;
     try { data = await response.json(); } catch (e) { /* empty body */ }
     if (!response.ok) {
@@ -258,7 +259,7 @@ async function initAffectation() {
     document.getElementById("jour").value = today();
     try {
         const [demandes, techs] = await Promise.all([
-            api("/demande?statut=OUVERTE"),                // P2 endpoint
+            api("/demandes?statut=OUVERTE"),               // DemandeController (Noura)
             chargerTechniciens()
         ]);
         document.getElementById("demande").innerHTML = demandes.map(d =>

@@ -1,0 +1,21 @@
+/* Styles communs (en-tête, tableaux, boutons, messages) */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; background: #f3f4f6; color: #111827; }
+header { background: #1f2937; color: white; padding: 18px 30px; }
+header h1 { margin: 0; font-size: 22px; }
+main { max-width: 1100px; margin: 25px auto; padding: 0 20px; }
+.form-section, .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e5e7eb; }
+th { background: #f9fafb; font-size: 14px; }
+button { border: none; border-radius: 6px; padding: 9px 14px; cursor: pointer; margin-right: 6px; }
+input[type="date"], input[type="text"], input[type="email"], input[type="password"] { padding: 9px; border: 1px solid #ccc; border-radius: 5px; width: 100%; }
+label { display: block; font-size: 14px; margin-bottom: 4px; }
+.message-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
+.message-success { background: #d1fae5; color: #065f46; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.tuile { display: block; background: white; border-radius: 10px; padding: 20px; text-decoration: none; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tuile:hover { outline: 2px solid #2563eb; }
+.tuile strong { display: block; margin-bottom: 6px; }
+.tuile span { color: #6b7280; font-size: 14px; }
+.deconnexion { float: right; }
