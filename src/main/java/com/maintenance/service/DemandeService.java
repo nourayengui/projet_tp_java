@@ -1,94 +1,131 @@
 package com.maintenance.service;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.maintenance.controller.DemandeRequest;
+import com.maintenance.dao.DemandeDAO;
+import com.maintenance.dao.EquipementDAO;
 import com.maintenance.model.Demande;
+import com.maintenance.model.Equipement;
 import com.maintenance.model.Priorite;
+import com.maintenance.model.Statut;
+import com.maintenance.model.Utilisateur;
 
 /**
- * Service Demande (Noura).
- * TODO : remplacer la Map en mémoire par le DAO / la base MySQL.
+ * Service Demande (Noura) : règles de gestion des demandes d'intervention.
+ * Les données sont en base MySQL via DemandeDAO.
  */
 @Service
+@Transactional
 public class DemandeService {
 
-    private final Map<Long, Demande> store = new LinkedHashMap<>();
-    private final AtomicLong sequence = new AtomicLong();
+    private final DemandeDAO demandeDAO;
+    private final EquipementDAO equipementDAO;
 
-    public synchronized List<Demande> lister(Long userId, boolean responsable) {
-        return store.values().stream()
-                .filter(d -> responsable || d.getDemandeurId().equals(userId))
-                .toList();
+    public DemandeService(DemandeDAO demandeDAO, EquipementDAO equipementDAO) {
+        this.demandeDAO = demandeDAO;
+        this.equipementDAO = equipementDAO;
     }
 
-    public synchronized Demande creer(DemandeRequest r, Long demandeurId) {
-        if (r.description() == null || r.description().isBlank()) {
-            throw new IllegalArgumentException("La description est obligatoire.");
+    /** Le responsable voit tout, un demandeur ne voit que ses demandes. */
+    @Transactional(readOnly = true)
+    public List<Demande> lister(Utilisateur acteur, Statut statut) {
+        List<Demande> demandes;
+        if (acteur.estResponsable()) {
+            demandes = (statut == null) ? demandeDAO.findAllByOrderByIdDemandeAsc()
+                                        : demandeDAO.findByStatutOrderByIdDemandeAsc(statut);
+        } else {
+            demandes = demandeDAO.findByDemandeurOrderByIdDemandeAsc(acteur).stream()
+                    .filter(d -> statut == null || d.getStatut() == statut)
+                    .toList();
         }
-        Demande d = new Demande(r.description().trim(), r.equipementId(), demandeurId,
-                r.categorie(), r.priorite(), r.dureeEstimee(), r.dateSignalement());
-        d.setId(sequence.incrementAndGet());
-        store.put(d.getId(), d);
-        return d;
+        return demandes;
     }
 
-    public synchronized Demande modifier(Long id, DemandeRequest r, Long userId, boolean responsable) {
+    public Demande creer(DemandeRequest r, Utilisateur demandeur) {
+        if (demandeur.estTechnicien()) {
+            throw new SecurityException("Un technicien ne peut pas signaler de demande.");
+        }
+        Demande d = new Demande(description(r), equipement(r), demandeur,
+                r.categorie(), r.priorite(), r.dureeEstimee(), r.dateSignalement());
+        // TODO (notifications) : envoyer un mail au responsable « demande reçue »
+        return demandeDAO.save(d);
+    }
+
+    public Demande modifier(Long id, DemandeRequest r, Utilisateur acteur) {
         Demande d = trouver(id);
-        verifierProprietaire(d, userId, responsable);
-        if (d.getStatut() != com.maintenance.model.Statut.OUVERTE) {
+        verifierProprietaire(d, acteur);
+        if (d.getStatut() != Statut.OUVERTE) {
             throw new IllegalStateException("Modification refusée : seule une demande ouverte peut être modifiée.");
         }
+        if (r.categorie() == null || r.priorite() == null) {
+            throw new IllegalArgumentException("La catégorie et la priorité sont obligatoires.");
+        }
         d.setDureeEstimee(r.dureeEstimee());
-        d.setDescription(r.description());
-        d.setEquipementId(r.equipementId());
+        d.setDescription(description(r));
+        d.setEquipement(equipement(r));
         d.setCategorie(r.categorie());
         d.setPriorite(r.priorite());
         d.setDateSignalement(r.dateSignalement());
-        return d;
+        return d;   // enregistré automatiquement à la fin de la transaction
     }
 
-    public synchronized void supprimer(Long id, boolean responsable) {
-        if (!responsable) {
+    public void supprimer(Long id, Utilisateur acteur) {
+        if (!acteur.estResponsable()) {
             throw new SecurityException("Suppression réservée au responsable.");
         }
-        trouver(id);
-        store.remove(id);
+        demandeDAO.delete(trouver(id));
     }
 
-    public synchronized Demande annuler(Long id, Long userId, boolean responsable) {
+    public Demande annuler(Long id, Utilisateur acteur) {
         Demande d = trouver(id);
-        verifierProprietaire(d, userId, responsable);
-        d.annuler(responsable);
+        verifierProprietaire(d, acteur);
+        d.annuler(acteur.estResponsable());
         return d;
     }
 
-    public synchronized Demande changerPriorite(Long id, Priorite p, boolean responsable) {
-        if (!responsable) {
+    public Demande changerPriorite(Long id, Priorite p, Utilisateur acteur) {
+        if (!acteur.estResponsable()) {
             throw new SecurityException("Changement de priorité réservé au responsable.");
+        }
+        if (p == null) {
+            throw new IllegalArgumentException("Priorité manquante.");
         }
         Demande d = trouver(id);
         d.setPriorite(p);
         return d;
     }
 
-    public synchronized Demande trouver(Long id) {
-        Demande d = store.get(id);
-        if (d == null) {
-            throw new NoSuchElementException("Demande D" + id + " introuvable.");
-        }
-        return d;
+    @Transactional(readOnly = true)
+    public Demande trouver(Long id) {
+        return demandeDAO.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Demande D" + id + " introuvable."));
     }
 
-    private void verifierProprietaire(Demande d, Long userId, boolean responsable) {
-        if (!responsable && !d.getDemandeurId().equals(userId)) {
+    /* ---------- Méthodes internes ---------- */
+
+    private void verifierProprietaire(Demande d, Utilisateur acteur) {
+        if (!acteur.estResponsable() && !d.appartientA(acteur)) {
             throw new SecurityException("Accès refusé : cette demande ne vous appartient pas.");
         }
+    }
+
+    private static String description(DemandeRequest r) {
+        if (r.description() == null || r.description().isBlank()) {
+            throw new IllegalArgumentException("La description est obligatoire.");
+        }
+        return r.description().trim();
+    }
+
+    private Equipement equipement(DemandeRequest r) {
+        if (r.equipementId() == null) {
+            throw new IllegalArgumentException("L'équipement est obligatoire.");
+        }
+        return equipementDAO.findById(r.equipementId())
+                .orElseThrow(() -> new IllegalArgumentException("Équipement " + r.equipementId() + " introuvable."));
     }
 }

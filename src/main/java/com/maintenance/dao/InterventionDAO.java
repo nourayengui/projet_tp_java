@@ -16,10 +16,16 @@ public interface InterventionDAO extends JpaRepository<Intervention, Long> {
     List<Intervention> findByDatePlanifiee(LocalDate jour);
 
     /** Hours already used by a technician on a day (capacity check: max 8 h). */
+    default int chargeDuJour(Utilisateur tech, LocalDate jour) {
+        return chargeDuJourHorsStatut(tech, jour, StatutIntervention.ANNULEE).intValue();
+    }
+
+    /** Cancelled interventions do not count in the daily load. */
     @Query("""
            SELECT COALESCE(SUM(i.demande.dureeEstimee), 0) FROM Intervention i
            WHERE i.technicien = :tech AND i.datePlanifiee = :jour
-           AND i.statut <> com.maintenance.model.Intervention.StatutIntervention.ANNULEE
+           AND i.statut <> :exclu
            """)
-    int chargeDuJour(@Param("tech") Utilisateur tech, @Param("jour") LocalDate jour);
+    Number chargeDuJourHorsStatut(@Param("tech") Utilisateur tech, @Param("jour") LocalDate jour,
+                                @Param("exclu") StatutIntervention exclu);
 }

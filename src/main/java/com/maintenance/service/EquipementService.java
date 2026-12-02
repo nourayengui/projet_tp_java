@@ -1,28 +1,38 @@
 package com.maintenance.service;
 
+import com.maintenance.dao.DemandeDAO;
 import com.maintenance.dao.EquipementDAO;
 import com.maintenance.model.Equipement;
 
-import java.sql.SQLException;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional
 public class EquipementService {
 
     private final EquipementDAO equipementDAO;
+    private final DemandeDAO demandeDAO;
 
-    public EquipementService() {
-        this.equipementDAO = new EquipementDAO();
+    // Spring injecte automatiquement les DAO (plus de "new EquipementDAO()")
+    public EquipementService(EquipementDAO equipementDAO, DemandeDAO demandeDAO) {
+        this.equipementDAO = equipementDAO;
+        this.demandeDAO = demandeDAO;
     }
 
 
     // Lister les équipements
-    public List<Equipement> getAllEquipements() throws SQLException {
-        return equipementDAO.findAll();
+    @Transactional(readOnly = true)
+    public List<Equipement> getAllEquipements() {
+        return equipementDAO.findAllByOrderByIdEquipementAsc();
     }
 
 
     // Chercher un équipement
-    public Equipement getEquipementById(int id) throws SQLException {
+    @Transactional(readOnly = true)
+    public Equipement getEquipementById(int id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException(
@@ -30,15 +40,15 @@ public class EquipementService {
             );
         }
 
-        return equipementDAO.findById(id);
+        return equipementDAO.findById(id).orElse(null);
     }
 
 
     // Ajouter un équipement
-    public void ajouterEquipement(
+    public Equipement ajouterEquipement(
             String designation,
             String lieu
-    ) throws SQLException {
+    ) {
 
         // Règle métier 1
         if (designation == null || designation.trim().isEmpty()) {
@@ -75,7 +85,7 @@ public class EquipementService {
         equipement.setDesignation(designation);
         equipement.setLieu(lieu);
 
-        equipementDAO.insert(equipement);
+        return equipementDAO.save(equipement);
     }
 
 
@@ -84,7 +94,7 @@ public class EquipementService {
             int id,
             String designation,
             String lieu
-    ) throws SQLException {
+    ) {
 
         if (id <= 0) {
             throw new IllegalArgumentException(
@@ -125,22 +135,16 @@ public class EquipementService {
             );
         }
 
-        Equipement equipement =
-                new Equipement(id, designation, lieu);
+        Equipement equipement = equipementDAO.findById(id).orElseThrow();
 
-        boolean updated = equipementDAO.update(equipement);
-
-        if (!updated) {
-            throw new SQLException(
-                    "La modification a échoué."
-            );
-        }
+        equipement.setDesignation(designation);
+        equipement.setLieu(lieu);
+        // JPA enregistre automatiquement la modification à la fin de la transaction
     }
 
 
     // Supprimer un équipement
-    public void supprimerEquipement(int id)
-            throws SQLException {
+    public void supprimerEquipement(int id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException(
@@ -157,19 +161,13 @@ public class EquipementService {
         // Règle métier importante :
         // ne pas supprimer un équipement
         // qui possède déjà des demandes.
-        if (equipementDAO.hasDemandes(id)) {
+        if (demandeDAO.existsByEquipement(equipementDAO.getReferenceById(id))) {
             throw new IllegalStateException(
                     "Impossible de supprimer cet équipement : " +
                     "il possède déjà des demandes de maintenance."
             );
         }
 
-        boolean deleted = equipementDAO.delete(id);
-
-        if (!deleted) {
-            throw new SQLException(
-                    "La suppression a échoué."
-            );
-        }
+        equipementDAO.deleteById(id);
     }
 }

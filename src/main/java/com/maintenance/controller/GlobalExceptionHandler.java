@@ -5,10 +5,17 @@ import java.util.NoSuchElementException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/** Transforme les erreurs métier en JSON {"message": "..."} lu par le front (toast rouge). */
+import com.maintenance.exception.BusinessRuleException;
+
+/**
+ * Transforme les erreurs métier en JSON {"message": "...", "error": "..."} lu par le front.
+ * (demandes.js lit "message", intervention.js lit "error" : les deux sont fournis.)
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -17,8 +24,13 @@ public class GlobalExceptionHandler {
         return reponse(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, String>> conflit(IllegalStateException e) {
+    @ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
+    public ResponseEntity<Map<String, String>> donneesInvalides(Exception e) {
+        return reponse(HttpStatus.BAD_REQUEST, "Données invalides : vérifiez les champs du formulaire.");
+    }
+
+    @ExceptionHandler({ IllegalStateException.class, BusinessRuleException.class })
+    public ResponseEntity<Map<String, String>> conflit(RuntimeException e) {
         return reponse(HttpStatus.CONFLICT, e.getMessage());
     }
 
@@ -33,6 +45,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<Map<String, String>> reponse(HttpStatus s, String msg) {
-        return ResponseEntity.status(s).body(Map.of("message", msg));
+        String texte = (msg == null) ? s.getReasonPhrase() : msg;
+        return ResponseEntity.status(s).body(Map.of("message", texte, "error", texte));
     }
 }

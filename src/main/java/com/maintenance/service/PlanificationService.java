@@ -4,6 +4,8 @@ import com.maintenance.dao.*;
 import com.maintenance.exception.BusinessRuleException;
 import com.maintenance.model.Demande;
 import com.maintenance.model.Intervention;
+import com.maintenance.model.Priorite;
+import com.maintenance.model.Statut;
 import com.maintenance.model.Utilisateur;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -94,7 +96,7 @@ public class PlanificationService {
     /** Throws a BusinessRuleException naming the violated rule. */
     @Transactional(readOnly = true)
     public void verifierAffectation(Demande d, Utilisateur t, LocalDate jour) {
-        if (d.getStatut() != Demande.StatutDemande.OUVERTE) {
+        if (d.getStatut() != Statut.OUVERTE) {
             throw new BusinessRuleException(
                 "Changement de statut non autorisé : la demande est " + d.getStatut()
                 + ", seule une demande ouverte peut être affectée.");
@@ -190,7 +192,7 @@ public class PlanificationService {
 
         // only requests reported on or before the planned day
         List<Demande> demandes = demandeDAO.findByStatutAndDateSignalementLessThanEqual(
-            Demande.StatutDemande.OUVERTE, jour);
+            Statut.OUVERTE, jour);
 
         Map<Demande, List<Utilisateur>> eligibles = new HashMap<>();
         for (Demande d : demandes) {
@@ -309,7 +311,7 @@ public class PlanificationService {
             .filter(d -> !etat.affectations.containsKey(d))
             .toList();
         long critiques = nonAffectees.stream()
-            .filter(d -> d.getPriorite() == Demande.Priorite.CRITIQUE)
+            .filter(d -> d.getPriorite() == Priorite.CRITIQUE)
             .count();
         int total = affectations.stream().mapToInt(Affectation::score).sum();
         return new Proposition(algorithme, ctx.jour(), affectations, nonAffectees, total, critiques);
@@ -318,7 +320,7 @@ public class PlanificationService {
     /* ---------- Skill / availability (adapt these two lines to your teammates' DAOs) ---------- */
 
     private boolean estCompetent(Utilisateur t, Demande d) {
-        return technicienCompetenceDAO.existsByTechnicienAndCompetenceNom(t, d.getCategorie().name());
+        return technicienCompetenceDAO.existsByTechnicienAndCategorie(t, d.getCategorie());
     }
 
     private boolean estIndisponible(Utilisateur t, LocalDate jour) {
