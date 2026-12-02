@@ -19,7 +19,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Utilisateur de l'application (Noura).
+ * Utilisateur de l'application (Sirine Jaraya).
  * Un seul type d'entité pour les trois rôles : demandeur, technicien, responsable.
  * Implémente UserDetails pour que Spring Security puisse l'utiliser directement
  * (c'est ce qui permet d'écrire @AuthenticationPrincipal Utilisateur dans les controllers).

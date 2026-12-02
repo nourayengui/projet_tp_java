@@ -7,13 +7,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.maintenance.model.Utilisateur;
 
 /**
- * Remplace LoginServlet.
+ * Remplace LoginServlet (Sirine Jaraya).
  * La connexion elle-même est gérée par Spring Security (voir SecurityConfig) :
  *   GET  /login   -> page de connexion
  *   POST /login   -> vérifie email + mot de passe (BCrypt) avec AuthService
  *   POST /logout  -> déconnexion
  * Ce controller donne au front l'utilisateur connecté.
- * TODO (responsable du login) : page de connexion personnalisée si vous le souhaitez.
+ * TODO (Sirine) : page de connexion personnalisée si vous le souhaitez.
  */
 @RestController
 public class LoginController {

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import com.maintenance.dao.UtilisateurDAO;
 
 /**
- * Authentification : Spring Security appelle loadUserByUsername() au moment du login
+ * Authentification (Sirine Jaraya) : Spring Security appelle loadUserByUsername() au moment du login
  * (l'identifiant est l'email), puis compare le mot de passe avec le hash BCrypt.
  */
 @Service

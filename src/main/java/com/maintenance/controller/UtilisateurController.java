@@ -19,7 +19,7 @@ import com.maintenance.service.UtilisateurService;
 import com.maintenance.service.UtilisateurService.UtilisateurRequest;
 
 /**
- * API REST des utilisateurs (Noura) — remplace UtilisateurServlet.
+ * API REST des utilisateurs (Sirine Jaraya) — remplace UtilisateurServlet.
  *   GET    /api/utilisateur                  -> tous les comptes
  *   GET    /api/utilisateur?role=TECHNICIEN  -> les techniciens (utilisé par la planification)
  *   POST / PUT / DELETE                      -> réservé au responsable (voir SecurityConfig)

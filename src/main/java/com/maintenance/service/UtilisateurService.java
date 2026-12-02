@@ -11,7 +11,7 @@ import com.maintenance.dao.UtilisateurDAO;
 import com.maintenance.model.Utilisateur;
 
 /**
- * Gestion des comptes (Noura) : création, modification, suppression.
+ * Gestion des comptes (Sirine Jaraya) : création, modification, suppression.
  * Les mots de passe sont toujours hachés avec BCrypt avant d'être enregistrés.
  */
 @Service

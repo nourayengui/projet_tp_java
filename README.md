@@ -59,10 +59,11 @@ Au premier démarrage, les comptes du scénario 1 sont créés automatiquement (
 
 | Partie | Classes |
 |---|---|
-| Demandes + utilisateurs (Noura) | `Demande`, `DemandeDAO`, `DemandeService`, `DemandeController`, `Utilisateur`, `UtilisateurDAO`, `UtilisateurService`, `UtilisateurController`, `demandes.html/js/css` |
+| Demandes (Noura) | `Demande`, `DemandeDAO`, `DemandeService`, `DemandeController`, `DemandeRequest`, `demandes.html/js/css` |
+| Utilisateurs + login (Sirine Jaraya) | `Utilisateur`, `UtilisateurDAO`, `UtilisateurService`, `UtilisateurController`, `AuthService`, `LoginController`, `SecurityConfig` |
 | Équipements (Koussay) | `Equipement`, `EquipementDAO`, `EquipementService`, `EquipementController`, `equipements.html/js/css` |
 | Interventions + planification (Nourhene) | `Intervention`, `InterventionDAO`, `PlanificationService`, `InterventionController`, `planification.html`, `liste.html`, `affectation.html`, `intervention.js/css` |
 | Compte rendu (Abderrahmen) | `CompteRendu`, `CompteRenduDAO`, `CompteRenduController` — à compléter |
-| Compétences, indisponibilités, statistiques, login | `CompetenceController`, `IndisponibiliteController`, `StatistiqueController/Service`, `LoginController` — à compléter (voir les `TODO`) |
+| Compétences, indisponibilités, statistiques | `CompetenceController`, `IndisponibiliteController`, `StatistiqueController/Service` — à compléter (voir les `TODO`) |
 
 Pour ajouter une fonctionnalité, suivre le modèle de `DemandeController` → `DemandeService` → `DemandeDAO`.

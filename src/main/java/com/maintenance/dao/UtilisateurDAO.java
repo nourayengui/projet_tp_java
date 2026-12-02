@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.maintenance.model.Utilisateur;
 
-/** Accès aux utilisateurs (Noura). */
+/** Accès aux utilisateurs (Sirine Jaraya). */
 public interface UtilisateurDAO extends JpaRepository<Utilisateur, Long> {
 
     Optional<Utilisateur> findByEmail(String email);

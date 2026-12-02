@@ -12,7 +12,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 /**
- * Sécurité : connexion par email + mot de passe, accès aux écrans et à l'API selon le rôle.
+ * Sécurité (Sirine Jaraya) : connexion par email + mot de passe, accès aux écrans et à l'API selon le rôle.
  *   - RESPONSABLE : tout
  *   - TECHNICIEN  : ses interventions
  *   - DEMANDEUR   : ses demandes
