@@ -1,0 +1,41 @@
+package com.maintenance.dao;
+
+import com.maintenance.model.Statistique;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.stereotype.Repository;
+import java.util.ArrayList;
+import java.util.List;
+
+@Repository
+public class StatistiqueDAO {
+
+    @PersistenceContext
+    private EntityManager em;
+
+    public long compter(String entite) {
+        return (Long) em.createQuery("SELECT COUNT(e) FROM " + entite + " e").getSingleResult();
+    }
+
+    public List<Statistique> competencesParDomaine() {
+        List<Object[]> rows = em.createQuery(
+                "SELECT c.domaine, COUNT(c) FROM Competence c GROUP BY c.domaine",
+                Object[].class).getResultList();
+        List<Statistique> result = new ArrayList<>();
+        for (Object[] r : rows) {
+            result.add(new Statistique((String) r[0], (Long) r[1]));
+        }
+        return result;
+    }
+
+    public List<Statistique> indisponibilitesParTechnicien() {
+        List<Object[]> rows = em.createQuery(
+                "SELECT i.technicienId, COUNT(i) FROM Indisponibilite i GROUP BY i.technicienId",
+                Object[].class).getResultList();
+        List<Statistique> result = new ArrayList<>();
+        for (Object[] r : rows) {
+            result.add(new Statistique("technicien " + r[0], (Long) r[1]));
+        }
+        return result;
+    }
+}
