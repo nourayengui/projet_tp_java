@@ -1,46 +1,31 @@
 package com.maintenance.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
-/**
- * Compétence d'un technicien : une ligne par (technicien, catégorie).
- * Un technicien peut avoir plusieurs compétences.
- * TODO (responsable des compétences) : compléter si besoin.
- */
 @Entity
 @Table(name = "competence")
 public class Competence {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long idCompetence;
+    private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "technicien_id")
-    private Utilisateur technicien;
+    @NotNull
+    private Long technicienId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Categorie categorie;
+    @NotBlank
+    private String domaine; // reseau, materiel, logiciel
 
-    protected Competence() { }
+    public Competence() {}
 
-    public Competence(Utilisateur technicien, Categorie categorie) {
-        this.technicien = technicien;
-        this.categorie = categorie;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Long getIdCompetence() { return idCompetence; }
-    public Utilisateur getTechnicien() { return technicien; }
-    public Categorie getCategorie() { return categorie; }
+    public Long getTechnicienId() { return technicienId; }
+    public void setTechnicienId(Long technicienId) { this.technicienId = technicienId; }
+
+    public String getDomaine() { return domaine; }
+    public void setDomaine(String domaine) { this.domaine = domaine; }
 }
