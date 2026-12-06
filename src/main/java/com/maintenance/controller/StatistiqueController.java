@@ -1,15 +1,26 @@
 package com.maintenance.controller;
 
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.maintenance.model.Statistique;
+import com.maintenance.service.StatistiqueService;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
 
-/**
- * Remplace StatistiqueServlet : API REST des statistiques et tableaux de bord.
- * TODO (responsable des statistiques) : ajouter les méthodes @GetMapping / @PostMapping / @PutMapping / @DeleteMapping
- * en suivant le modèle de DemandeController (controller -> service -> DAO).
- */
 @RestController
 @RequestMapping("/api/statistiques")
 public class StatistiqueController {
 
+    private final StatistiqueService service;
+
+    public StatistiqueController(StatistiqueService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List<Statistique> globales() { return service.globales(); }
+
+    @GetMapping("/competences")
+    public List<Statistique> competences() { return service.competencesParDomaine(); }
+
+    @GetMapping("/indisponibilites")
+    public List<Statistique> indisponibilites() { return service.indisponibilitesParTechnicien(); }
 }
