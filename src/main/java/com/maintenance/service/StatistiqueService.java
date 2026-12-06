@@ -1,14 +1,33 @@
 package com.maintenance.service;
 
+import com.maintenance.dao.StatistiqueDAO;
+import com.maintenance.model.Statistique;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
-/**
- * Statistiques et tableaux de bord.
- * TODO (responsable des statistiques) : demandes par statut / catégorie / priorité,
- * délai moyen de résolution, taux de respect des délais, charge par technicien,
- * équipements les plus souvent en panne, demandes en attente.
- */
 @Service
 public class StatistiqueService {
 
+    private final StatistiqueDAO dao;
+
+    public StatistiqueService(StatistiqueDAO dao) {
+        this.dao = dao;
+    }
+
+    public List<Statistique> globales() {
+        return List.of(
+                new Statistique("demandes", dao.compter("Demande")),
+                new Statistique("interventions", dao.compter("Intervention")),
+                new Statistique("competences", dao.compter("Competence")),
+                new Statistique("indisponibilites", dao.compter("Indisponibilite"))
+        );
+    }
+
+    public List<Statistique> competencesParDomaine() {
+        return dao.competencesParDomaine();
+    }
+
+    public List<Statistique> indisponibilitesParTechnicien() {
+        return dao.indisponibilitesParTechnicien();
+    }
 }
