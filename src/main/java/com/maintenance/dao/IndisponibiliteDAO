@@ -1,0 +1,15 @@
+package com.maintenance.dao;
+
+import com.maintenance.model.Indisponibilite;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.time.LocalDate;
+import java.util.List;
+
+public interface IndisponibiliteDAO extends JpaRepository<Indisponibilite, Long> {
+
+    List<Indisponibilite> findByTechnicienId(Long technicienId);
+
+    // Indisponibilités d'un technicien qui couvrent une date donnée
+    List<Indisponibilite> findByTechnicienIdAndDateDebutLessThanEqualAndDateFinGreaterThanEqual(
+            Long technicienId, LocalDate date1, LocalDate date2);
+}
