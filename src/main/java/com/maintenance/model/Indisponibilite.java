@@ -1,50 +1,42 @@
 package com.maintenance.model;
 
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
-
-/**
- * Jour où un technicien est indisponible (congé, formation) :
- * il ne reçoit aucune intervention ce jour-là.
- * TODO (responsable des indisponibilités) : compléter si besoin.
- */
 @Entity
 @Table(name = "indisponibilite")
 public class Indisponibilite {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Long idIndisponibilite;
+    private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "technicien_id")
-    private Utilisateur technicien;
+    @NotNull
+    private Long technicienId;
 
-    @Column(name = "jour", nullable = false)
-    private LocalDate date;
+    @NotNull
+    private LocalDate dateDebut;
 
-    @Column(length = 150)
+    @NotNull
+    private LocalDate dateFin;
+
     private String motif;
 
-    protected Indisponibilite() { }
+    public Indisponibilite() {}
 
-    public Indisponibilite(Utilisateur technicien, LocalDate date, String motif) {
-        this.technicien = technicien;
-        this.date = date;
-        this.motif = motif;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public Long getIdIndisponibilite() { return idIndisponibilite; }
-    public Utilisateur getTechnicien() { return technicien; }
-    public LocalDate getDate() { return date; }
+    public Long getTechnicienId() { return technicienId; }
+    public void setTechnicienId(Long technicienId) { this.technicienId = technicienId; }
+
+    public LocalDate getDateDebut() { return dateDebut; }
+    public void setDateDebut(LocalDate dateDebut) { this.dateDebut = dateDebut; }
+
+    public LocalDate getDateFin() { return dateFin; }
+    public void setDateFin(LocalDate dateFin) { this.dateFin = dateFin; }
+
     public String getMotif() { return motif; }
+    public void setMotif(String motif) { this.motif = motif; }
 }
