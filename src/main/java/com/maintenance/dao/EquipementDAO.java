@@ -1,17 +1,10 @@
-package com.maintenance.dao;
+package com.equipement.repository;
 
-import java.util.List;
-
+import com.equipement.entity.Equipement;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-import com.maintenance.model.Equipement;
+@Repository
+public interface EquipementRepository extends JpaRepository<Equipement, Long> {
 
-/**
- * Accès aux équipements (Koussay).
- * Avant : JDBC à la main (SELECT/INSERT/UPDATE/DELETE).
- * Maintenant : Spring Data JPA fournit findAll, findById, save, existsById, deleteById.
- */
-public interface EquipementDAO extends JpaRepository<Equipement, Integer> {
-
-    List<Equipement> findAllByOrderByIdEquipementAsc();
 }
