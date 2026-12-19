@@ -1,173 +1,65 @@
-package com.maintenance.service;
+package com.equipement.service;
 
-import com.maintenance.dao.DemandeDAO;
-import com.maintenance.dao.EquipementDAO;
-import com.maintenance.model.Equipement;
+import com.equipement.entity.Equipement;
+import com.equipement.repository.EquipementRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import java.util.Optional;
 
 @Service
-@Transactional
 public class EquipementService {
 
-    private final EquipementDAO equipementDAO;
-    private final DemandeDAO demandeDAO;
+    private final EquipementRepository equipementRepository;
 
-    // Spring injecte automatiquement les DAO (plus de "new EquipementDAO()")
-    public EquipementService(EquipementDAO equipementDAO, DemandeDAO demandeDAO) {
-        this.equipementDAO = equipementDAO;
-        this.demandeDAO = demandeDAO;
+    public EquipementService(EquipementRepository equipementRepository) {
+        this.equipementRepository = equipementRepository;
     }
 
-
-    // Lister les équipements
-    @Transactional(readOnly = true)
+    // Récupérer tous les équipements
     public List<Equipement> getAllEquipements() {
-        return equipementDAO.findAllByOrderByIdEquipementAsc();
+        return equipementRepository.findAll();
     }
 
-
-    // Chercher un équipement
-    @Transactional(readOnly = true)
-    public Equipement getEquipementById(int id) {
-
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                    "ID équipement invalide."
-            );
-        }
-
-        return equipementDAO.findById(id).orElse(null);
+    // Récupérer un équipement par ID
+    public Optional<Equipement> getEquipementById(Long id) {
+        return equipementRepository.findById(id);
     }
-
 
     // Ajouter un équipement
-    public Equipement ajouterEquipement(
-            String designation,
-            String lieu
-    ) {
-
-        // Règle métier 1
-        if (designation == null || designation.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "La désignation est obligatoire."
-            );
-        }
-
-        // Règle métier 2
-        if (lieu == null || lieu.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Le lieu est obligatoire."
-            );
-        }
-
-        designation = designation.trim();
-        lieu = lieu.trim();
-
-        // Règle métier 3 : longueur
-        if (designation.length() > 100) {
-            throw new IllegalArgumentException(
-                    "La désignation ne doit pas dépasser 100 caractères."
-            );
-        }
-
-        if (lieu.length() > 100) {
-            throw new IllegalArgumentException(
-                    "Le lieu ne doit pas dépasser 100 caractères."
-            );
-        }
-
-        Equipement equipement = new Equipement();
-
-        equipement.setDesignation(designation);
-        equipement.setLieu(lieu);
-
-        return equipementDAO.save(equipement);
+    public Equipement addEquipement(Equipement equipement) {
+        return equipementRepository.save(equipement);
     }
-
 
     // Modifier un équipement
-    public void modifierEquipement(
-            int id,
-            String designation,
-            String lieu
-    ) {
+    public Equipement updateEquipement(Long id, Equipement equipement) {
 
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                    "ID équipement invalide."
-            );
+        Optional<Equipement> existingEquipement =
+                equipementRepository.findById(id);
+
+        if (existingEquipement.isPresent()) {
+
+            Equipement e = existingEquipement.get();
+
+            e.setDesignation(equipement.getDesignation());
+            e.setLieu(equipement.getLieu());
+
+            return equipementRepository.save(e);
         }
 
-        if (designation == null || designation.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "La désignation est obligatoire."
-            );
-        }
-
-        if (lieu == null || lieu.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Le lieu est obligatoire."
-            );
-        }
-
-        designation = designation.trim();
-        lieu = lieu.trim();
-
-        if (!equipementDAO.existsById(id)) {
-            throw new IllegalArgumentException(
-                    "Équipement introuvable."
-            );
-        }
-
-        if (designation.length() > 100) {
-            throw new IllegalArgumentException(
-                    "La désignation ne doit pas dépasser 100 caractères."
-            );
-        }
-
-        if (lieu.length() > 100) {
-            throw new IllegalArgumentException(
-                    "Le lieu ne doit pas dépasser 100 caractères."
-            );
-        }
-
-        Equipement equipement = equipementDAO.findById(id).orElseThrow();
-
-        equipement.setDesignation(designation);
-        equipement.setLieu(lieu);
-        // JPA enregistre automatiquement la modification à la fin de la transaction
+        return null;
     }
 
-
     // Supprimer un équipement
-    public void supprimerEquipement(int id) {
+    public boolean deleteEquipement(Long id) {
 
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                    "ID équipement invalide."
-            );
+        if (equipementRepository.existsById(id)) {
+
+            equipementRepository.deleteById(id);
+
+            return true;
         }
 
-        if (!equipementDAO.existsById(id)) {
-            throw new IllegalArgumentException(
-                    "Équipement introuvable."
-            );
-        }
-
-        // Règle métier importante :
-        // ne pas supprimer un équipement
-        // qui possède déjà des demandes.
-        if (demandeDAO.existsByEquipement(equipementDAO.getReferenceById(id))) {
-            throw new IllegalStateException(
-                    "Impossible de supprimer cet équipement : " +
-                    "il possède déjà des demandes de maintenance."
-            );
-        }
-
-        equipementDAO.deleteById(id);
+        return false;
     }
 }
