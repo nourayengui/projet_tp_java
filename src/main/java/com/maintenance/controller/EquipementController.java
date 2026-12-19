@@ -1,35 +1,17 @@
-package com.maintenance.controller;
+package com.equipement.controller;
 
-import java.util.List;
-import java.util.Map;
-
+import com.equipement.entity.Equipement;
+import com.equipement.service.EquipementService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.maintenance.model.Equipement;
-import com.maintenance.service.EquipementService;
+import java.util.List;
+import java.util.Optional;
 
-/**
- * API REST des équipements (Koussay) — remplace EquipementServlet.
- * Mêmes URL et mêmes réponses JSON qu'avant, donc equipements.js marche sans changement :
- *   GET    /api/equipements        -> liste
- *   GET    /api/equipements/{id}   -> un équipement
- *   POST   /api/equipements        -> ajout     (paramètres designation, lieu)
- *   PUT    /api/equipements/{id}   -> modification
- *   DELETE /api/equipements/{id}   -> suppression
- * Spring convertit automatiquement les objets en JSON (plus besoin de toJson / escapeJson).
- */
 @RestController
 @RequestMapping("/api/equipements")
+@CrossOrigin(origins = "*")
 public class EquipementController {
 
     private final EquipementService equipementService;
@@ -38,58 +20,72 @@ public class EquipementController {
         this.equipementService = equipementService;
     }
 
+    // GET : récupérer tous les équipements
     @GetMapping
-    public List<Equipement> lister() {
-        return equipementService.getAllEquipements();
+    public ResponseEntity<List<Equipement>> getAllEquipements() {
+
+        List<Equipement> equipements =
+                equipementService.getAllEquipements();
+
+        return ResponseEntity.ok(equipements);
     }
 
+    // GET : récupérer un équipement par ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> consulter(@PathVariable int id) {
-        Equipement equipement = equipementService.getEquipementById(id);
-        if (equipement == null) {
-            return erreur(HttpStatus.NOT_FOUND, "Équipement introuvable.");
+    public ResponseEntity<Equipement> getEquipementById(
+            @PathVariable Long id) {
+
+        Optional<Equipement> equipement =
+                equipementService.getEquipementById(id);
+
+        if (equipement.isPresent()) {
+            return ResponseEntity.ok(equipement.get());
         }
-        return ResponseEntity.ok(equipement);
+
+        return ResponseEntity.notFound().build();
     }
 
+    // POST : ajouter un équipement
     @PostMapping
-    public ResponseEntity<Map<String, Object>> ajouter(@RequestParam(required = false) String designation,
-                                                       @RequestParam(required = false) String lieu) {
-        equipementService.ajouterEquipement(designation, lieu);
-        return succes(HttpStatus.CREATED, "Équipement ajouté avec succès.");
+    public ResponseEntity<Equipement> addEquipement(
+            @RequestBody Equipement equipement) {
+
+        Equipement newEquipement =
+                equipementService.addEquipement(equipement);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(newEquipement);
     }
 
+    // PUT : modifier un équipement
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> modifier(@PathVariable int id,
-                                                        @RequestParam(required = false) String designation,
-                                                        @RequestParam(required = false) String lieu) {
-        equipementService.modifierEquipement(id, designation, lieu);
-        return succes(HttpStatus.OK, "Équipement modifié avec succès.");
+    public ResponseEntity<Equipement> updateEquipement(
+            @PathVariable Long id,
+            @RequestBody Equipement equipement) {
+
+        Equipement updatedEquipement =
+                equipementService.updateEquipement(id, equipement);
+
+        if (updatedEquipement != null) {
+            return ResponseEntity.ok(updatedEquipement);
+        }
+
+        return ResponseEntity.notFound().build();
     }
 
+    // DELETE : supprimer un équipement
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> supprimer(@PathVariable int id) {
-        equipementService.supprimerEquipement(id);
-        return succes(HttpStatus.OK, "Équipement supprimé avec succès.");
-    }
+    public ResponseEntity<Void> deleteEquipement(
+            @PathVariable Long id) {
 
-    /* ---------- Erreurs : même format {"success":false,"message":"..."} qu'avant ---------- */
+        boolean deleted =
+                equipementService.deleteEquipement(id);
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, Object>> badRequest(IllegalArgumentException e) {
-        return erreur(HttpStatus.BAD_REQUEST, e.getMessage());
-    }
+        if (deleted) {
+            return ResponseEntity.noContent().build();
+        }
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, Object>> conflit(IllegalStateException e) {
-        return erreur(HttpStatus.CONFLICT, e.getMessage());
-    }
-
-    private static ResponseEntity<Map<String, Object>> succes(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("success", true, "message", message));
-    }
-
-    private static ResponseEntity<Map<String, Object>> erreur(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("success", false, "message", message));
+        return ResponseEntity.notFound().build();
     }
 }
