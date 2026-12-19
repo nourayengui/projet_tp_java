@@ -1,6 +1,5 @@
-package com.maintenance.model;
+package com.equipement.entity;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,45 +12,54 @@ public class Equipement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private int idEquipement;
+    private Long idEquipement;
 
-    @Column(nullable = false, length = 150)
     private String designation;
 
-    @Column(nullable = false, length = 150)
     private String lieu;
 
+    // Constructeur vied obligatory pour JPA
     public Equipement() {
     }
 
-    public Equipement(int idEquipement, String designation, String lieu) {
-        this.idEquipement = idEquipement;
+    // Constructeur avec paramètres
+    public Equipement(String designation, String lieu) {
         this.designation = designation;
         this.lieu = lieu;
     }
 
-    public int getIdEquipement() {
+    // Getters et Setters
+
+    public Long getIdEquipement() {
         return idEquipement;
+    }
+
+    public void setIdEquipement(Long idEquipement) {
+        this.idEquipement = idEquipement;
     }
 
     public String getDesignation() {
         return designation;
     }
 
-    public String getLieu() {
-        return lieu;
-    }
-
-    public void setIdEquipement(int idEquipement) {
-        this.idEquipement = idEquipement;
-    }
-
     public void setDesignation(String designation) {
         this.designation = designation;
     }
 
+    public String getLieu() {
+        return lieu;
+    }
+
     public void setLieu(String lieu) {
         this.lieu = lieu;
+    }
+
+    @Override
+    public String toString() {
+        return "Equipement{" +
+                "idEquipement=" + idEquipement +
+                ", designation='" + designation + '\'' +
+                ", lieu='" + lieu + '\'' +
+                '}';
     }
 }
